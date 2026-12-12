@@ -70,6 +70,7 @@ def performance_on_categorical_slice(
         encoder=encoder,
         lb=lb
     )
+
     preds = inference(model, X_slice)
 
     precision, recall, fbeta = compute_model_metrics(y_slice, preds)
