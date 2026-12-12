@@ -1,28 +1,58 @@
 import pytest
-# TODO: add necessary import
+import numpy as np
+import pandas as pd
 
-# TODO: implement the first test. Change the function name and input as needed
-def test_one():
-    """
-    # add description for the first test
-    """
-    # Your code here
-    pass
+from ml.data import process_data
+from ml.model import inference, load_model, compute_model_metrics
 
 
-# TODO: implement the second test. Change the function name and input as needed
-def test_two():
+def test_process_data():
     """
-    # add description for the second test
+    Tests that process_data correctly encodes features and labels.
     """
-    # Your code here
-    pass
+    data = pd.DataFrame({
+        "age": [25, 40, 55],
+        "workclass": ["Private", "Federal-gov", "Private"],
+        "salary": ["<=50K", ">50K", "<=50K"]
+    })
+
+    X, y, encoder, lb = process_data(
+        data,
+        categorical_features=["workclass"],
+        label="salary",
+        training=True
+    )
+
+    assert X.shape == (3, 3)
+    assert y.shape == (3,)
+    assert encoder is not None
+    assert lb is not None
+    assert np.array_equal(y, [0, 1, 0])
 
 
-# TODO: implement the third test. Change the function name and input as needed
-def test_three():
+def test_inference():
     """
-    # add description for the third test
+    Tests that the trained model produces valid binary predictions.
     """
-    # Your code here
-    pass
+    model = load_model("model/model.pkl")
+
+    X = np.zeros((2, model.n_features_in_))
+
+    preds = inference(model, X)
+
+    assert len(preds) == 2
+    assert np.isin(preds, [0, 1]).all()
+
+
+def test_compute_model_metrics():
+    """
+    Tests that precision, recall, and F1 are calculated correctly.
+    """
+    y = np.array([1, 1, 0, 0])
+    preds = np.array([1, 0, 1, 0])
+
+    precision, recall, fbeta = compute_model_metrics(y, preds)
+
+    assert precision == pytest.approx(0.5)
+    assert recall == pytest.approx(0.5)
+    assert fbeta == pytest.approx(0.5)
